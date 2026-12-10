@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>写真を切り抜く</title>
+  <link rel="stylesheet" href="./css/edit.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./js/photo-store.js" defer></script>
+  <script src="./js/supabase-share.js" defer></script>
+  <script src="./js/edit.js" defer></script>
+</head>
+<body>
+  <div class="phone">
+    <header class="page-header">
+      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+      </svg>
+      <a class="title-return" href="./home.html">タイトルに戻る</a>
+    </header>
+
+    <main class="container">
+      <section id="editor-view" class="screen-view">
+        <section class="preview-section" aria-labelledby="editTitle">
+          <div class="section-heading">
+            <h1 id="editTitle">写真を切り抜く</h1>
+            <p>写真を指で動かして位置を調整できます</p>
+          </div>
+          <div class="preview-area">
+            <canvas id="preview-canvas" width="1070" height="1413" aria-label="切り抜き位置の調整"></canvas>
+          </div>
+          <p class="preview-description" id="preview-description">写真を選択すると、ここに表示されます。</p>
+        </section>
+
+        <button id="toggle-adjustment" class="section-toggle" type="button" aria-expanded="true" aria-controls="adjustment-panel">
+          <span id="toggle-icon" aria-hidden="true">▼</span>
+          写真・切り抜き調整
+        </button>
+
+        <div id="adjustment-panel" class="adjustment-panel">
+          <input type="file" id="image-input" accept="image/*" hidden>
+          <label for="image-input" id="upload-button">＋ 写真を選択</label>
+
+          <section class="clip-adjust-section" aria-labelledby="clipAdjustTitle">
+            <h2 id="clipAdjustTitle">切り抜き調整</h2>
+            <div class="zoom-control">
+              <label for="clip-zoom-range">切り抜き範囲の大きさ</label>
+              <input type="range" id="clip-zoom-range" min="0.1" max="2" step="0.1" value="1">
+            </div>
+            <button id="reset-button" class="secondary-button" type="button">調整をリセット</button>
+          </section>
+        </div>
+
+        <button id="preview-button" class="primary-button" type="button" disabled>決定・プレビュー</button>
+        <p class="edit-status" id="edit-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="result-view" class="screen-view" hidden>
+        <section class="result-section" aria-labelledby="resultTitle">
+          <div class="section-heading">
+            <h1 id="resultTitle">切り抜き完成</h1>
+            <p>保存すると、共有設定済みの場合は切り抜きPNGのみを公開します（元画像は共有されません）。</p>
+          </div>
+          <div class="result-area">
+            <canvas id="result-canvas" width="1070" height="1413" aria-label="切り抜き結果"></canvas>
+          </div>
+          <div class="result-buttons">
+            <button id="save-button" class="primary-button" type="button">保存</button>
+            <button id="back-button" class="secondary-button" type="button">戻って編集</button>
+          </div>
+        </section>
+        <p class="edit-status" id="result-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
