@@ -726,7 +726,8 @@ async function saveCutoutToGallery() {
                 await window.SupabaseShare.uploadCutout(locallySavedRecord.cutoutImage);
             } catch (shareError) {
                 console.error("Could not share the cutout image.", shareError);
-                showStatus("端末には保存済みですが共有できません。設定と通信を確認し、「共有を再試行」してください。", "error", resultStatus);
+                const reason = window.SupabaseShare.explainUploadError(shareError);
+                showStatus("端末には保存済みですが共有できません。" + reason + " 「共有を再試行」してください。", "error", resultStatus);
                 saveButton.textContent = "共有を再試行";
                 saveButton.disabled = false;
                 backButton.disabled = false;

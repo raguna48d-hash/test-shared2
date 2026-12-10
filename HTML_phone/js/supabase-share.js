@@ -2,7 +2,7 @@
   "use strict";
 
   // Supabase Dashboard > Project Connect / API Keys にある公開用の値を設定します。
-  const PROJECT_URL = "https://wugjgxrskccxpfkmiate.supabase.co/rest/v1/";
+  const PROJECT_URL = "https://wugjgxrskccxpfkmiate.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_JQ36aL-aZAdak-6PBRlupg_D4tUTjsa";
   const BUCKET_NAME = "shared-cutouts";
   const TABLE_NAME = "shared_cutouts";
@@ -57,6 +57,25 @@
     return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
   }
 
+  function explainUploadError(error) {
+    const message = String(error && error.message || "").toLowerCase();
+    if (message.indexOf("bucket not found") !== -1 || message.indexOf("nosuchbucket") !== -1) {
+      return "共有用バケットがありません。Supabase SQL Editorでsupabase/setup.sqlを実行してください。";
+    }
+    if (message.indexOf("anonymous") !== -1 && (message.indexOf("disabled") !== -1 || message.indexOf("not enabled") !== -1)) {
+      return "Supabaseの匿名ログインを有効にしてください。";
+    }
+    if (message.indexOf("row-level security") !== -1 || message.indexOf("permission denied") !== -1 || message.indexOf("403") !== -1) {
+      return "Supabaseの権限設定で拒否されました。匿名ログインを有効にし、supabase/setup.sqlを再実行してください。";
+    }
+    if (message.indexOf("failed to fetch") !== -1 || (error && error.name === "TypeError")) {
+      return "Supabaseに接続できません。プロジェクトURLと通信状態を確認してください。";
+    }
+    if (message.indexOf("5mb") !== -1 || message.indexOf("5 mb") !== -1) {
+      return "画像が5MBを超えています。小さい画像でお試しください。";
+    }
+    return error && error.message ? "共有エラー: " + error.message : "共有に失敗しました。";
+  }
   async function uploadCutout(dataUrl) {
     if (typeof dataUrl !== "string" || dataUrl.indexOf("data:image/png;base64,") !== 0) {
       throw new Error("共有する透過PNG画像が見つかりません。");
@@ -115,6 +134,7 @@
 
   global.SupabaseShare = {
     isConfigured: isConfigured,
+    explainUploadError: explainUploadError,
     uploadCutout: uploadCutout,
     getSharedImages: getSharedImages,
   };

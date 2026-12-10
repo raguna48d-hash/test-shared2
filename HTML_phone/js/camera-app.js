@@ -217,7 +217,8 @@ async function saveCapturedPair() {
         await window.SupabaseShare.uploadCutout(locallySavedRecord.cutoutImage);
       } catch (shareError) {
         console.error("Could not share the cutout image.", shareError);
-        showStatus("端末には保存済みですが共有できません。設定と通信を確認し、「共有を再試行」してください。", "error");
+        const reason = window.SupabaseShare.explainUploadError(shareError);
+        showStatus("端末には保存済みですが共有できません。" + reason + " 「共有を再試行」してください。", "error");
         takePhotoButton.textContent = "共有を再試行";
         takePhotoButton.disabled = false;
         return;

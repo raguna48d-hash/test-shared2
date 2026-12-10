@@ -1,5 +1,11 @@
--- Create the shared-cutouts Storage bucket in the Dashboard before running this file:
--- Public bucket, 5 MB file limit, allowed MIME type image/png.
+-- Create the public shared-cutouts Storage bucket with a 5 MB image/png limit.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('shared-cutouts', 'shared-cutouts', true, 5242880, array['image/png'])
+on conflict (id) do update set
+  name = excluded.name,
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 create table if not exists public.shared_cutouts (
   id uuid primary key default gen_random_uuid(),

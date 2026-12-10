@@ -4,34 +4,25 @@
 
 ## 1. Supabaseプロジェクトを作成
 
-Supabaseで新しいプロジェクトを作成します。Project URLとpublishable keyを控えてください。クライアントに置くのはpublishable key（旧anon key）のみです。secret keyやservice_role keyはHTMLやJavaScriptへ絶対に記載しません。
+Supabaseで新しいプロジェクトを作成します。Project URLとpublishable keyを控えてください。Project URLは https://<project-ref>.supabase.co のようなホスト部分だけを使い、末尾に /rest/v1 は付けません。クライアントに置くのはpublishable key（旧anon key）のみです。secret keyやservice_role keyはHTMLやJavaScriptへ絶対に記載しません。
 
-## 2. 共有用Storageバケットを作成
-
-DashboardのStorageで次のバケットを作成します。
-
-- 名前: shared-cutouts
-- Public bucket: 有効
-- 最大ファイルサイズ: 5 MB
-- 許可するContent-Type: image/png
-
-Public bucketの画像URLは誰でも閲覧できます。画像URLを知っている人は保存もできます。
-
-## 3. 匿名ログインを有効にする
+## 2. 匿名ログインを有効にする
 
 AuthenticationのSign-in methodsでAnonymous sign-insを有効にします。投稿者のメールアドレスを集めずに、Storageへのアップロードをログイン済みユーザーとして制限するために使います。
 
-## 4. テーブルとアクセス規則を作成
+## 3. バケット・テーブル・アクセス規則を作成
 
-DashboardのSQL Editorで、プロジェクト内のsupabase/setup.sqlを実行します。このSQLは共有画像のパスと投稿者IDだけを保存するテーブルを作り、誰でも一覧を読める一方で、画像をアップロードできるのは自分のユーザーフォルダーだけに制限します。
+DashboardのSQL Editorで、プロジェクト内のsupabase/setup.sqlを実行します。このSQLはPublicのshared-cutoutsバケット（5 MB、PNGのみ）と、共有画像のパス・投稿者IDだけを保存するテーブルを作ります。誰でも一覧を読めますが、アップロード先は自分のユーザーフォルダーに制限します。すでに以前のSQLを実行していた場合も、この更新版を再実行してください。
 
 Data APIの設定でpublicスキーマが公開対象に含まれていることも確認してください。
 
-## 5. ブラウザー用キーを設定
+Public bucketの画像URLは誰でも閲覧できます。画像URLを知っている人は保存もできます。
+
+## 4. ブラウザー用キーを設定
 
 HTML_phone/js/supabase-share.jsを開き、PROJECT_URLとPUBLISHABLE_KEYを自分のプロジェクト値に置き換えます。ブラウザーへ配信するコードにはpublishable keyだけを置きます。RLSを無効にしたり、secret/service_role keyを使ったりしないでください。
 
-## 6. HTTPSで公開してスマートフォンから確認
+## 5. HTTPSで公開してスマートフォンから確認
 
 GitHub PagesなどHTTPSで配信できる場所へ公開し、スマートフォンからサイトを開きます。写真を撮影して「決定」を押すと、元画像と透過PNGがIndexedDBへ保存され、透過PNGだけがSupabaseへ送信されます。共有展示場を開くと全員の公開作品が表示されます。別の端末から同じ共有展示場を開いても閲覧できます。
 
